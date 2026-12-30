@@ -1,3 +1,4 @@
+import * as Stream from "effect/Stream";
 import { CommandId, ProjectId, type ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { OrchestrationProjectShell } from "@t3tools/contracts/orchestrationProject";
 import { isListedThreadLineage } from "@t3tools/contracts/orchestrationV2";
@@ -157,6 +158,12 @@ export type ProjectServiceError =
 export class ProjectService extends Context.Service<
   ProjectService,
   {
+    readonly readNotes: ProjectStore.ProjectStoreV2["Service"]["notes"]["read"];
+    readonly saveNote: ProjectStore.ProjectStoreV2["Service"]["notes"]["save"];
+    readonly openNote: ProjectStore.ProjectStoreV2["Service"]["notes"]["open"];
+    readonly noteOpens: (
+      threadId: ThreadId,
+    ) => ProjectStore.ProjectStoreV2["Service"]["notes"]["events"];
     readonly create: (input: ProjectCreateInput) => Effect.Effect<Project, ProjectServiceError>;
     readonly bootstrap: (
       input: ProjectBootstrapInput,
@@ -1114,6 +1121,11 @@ export const make = Effect.gen(function* () {
   );
 
   return ProjectService.of({
+    readNotes: projects.notes.read,
+    saveNote: projects.notes.save,
+    openNote: projects.notes.open,
+    noteOpens: (threadId) =>
+      projects.notes.events.pipe(Stream.filter((event) => event.threadId === threadId)),
     create,
     bootstrap,
     update,

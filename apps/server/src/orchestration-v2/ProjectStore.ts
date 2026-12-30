@@ -1,3 +1,4 @@
+import * as ProjectNotes from "../project/ProjectNotes.ts";
 import type { ApplicationProjectEvent } from "@t3tools/contracts/applicationEvent";
 import { IsoDateTime, NonNegativeInt, ProjectId } from "@t3tools/contracts/baseSchemas";
 import { ThreadEnvMode } from "@t3tools/contracts/environment";
@@ -86,6 +87,7 @@ function toShell(row: ProjectRow): OrchestrationProjectShell {
 export class ProjectStoreV2 extends Context.Service<
   ProjectStoreV2,
   {
+    readonly notes: Effect.Success<typeof ProjectNotes.make>;
     /** Call inside the commit transaction. */
     readonly apply: (event: ApplicationProjectEvent) => Effect.Effect<void, ProjectStoreV2Error>;
     readonly get: (
@@ -327,6 +329,7 @@ export const make = Effect.gen(function* () {
   );
 
   return ProjectStoreV2.of({
+    notes: yield* ProjectNotes.make,
     apply,
     get,
     list,

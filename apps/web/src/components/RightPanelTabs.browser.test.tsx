@@ -157,6 +157,24 @@ async function pressModT() {
 }
 
 describe("add surface launcher", () => {
+  it("opens Notes independently of the Files tab", async () => {
+    const onAddNotes = vi.fn();
+    const onAddFiles = vi.fn();
+    await using screen = await render(
+      panel(DIFF_SURFACE, [], {
+        open: true,
+        activeSurfaceId: null,
+        children: null,
+        onAddNotes,
+        onAddFiles,
+      }),
+    );
+    const launcher = screen.getByRole("group", { name: "Open a surface" });
+    await launcher.getByRole("button", { name: /^Notes/ }).click();
+    expect(onAddNotes).toHaveBeenCalledOnce();
+    expect(onAddFiles).not.toHaveBeenCalled();
+  });
+
   it("opens the surface the arrow keys moved to, also from an unavailable one", async () => {
     const onAddTerminal = vi.fn();
     const onAddFiles = vi.fn();

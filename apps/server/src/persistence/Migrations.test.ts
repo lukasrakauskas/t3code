@@ -114,6 +114,21 @@ describe("runMigrations", () => {
     }).pipe(Effect.provide(NodeSqliteClient.layer({ filename: ":memory:" }))),
   );
 
+  it.effect("sharing notes preserves existing IDs, revisions and same-title notes", () =>
+    Effect.gen(function* () {
+      const sql = yield* SqlClient.SqlClient;
+      yield* runMigrations({ toMigrationInclusive: 192 });
+      yield* sql`INSERT INTO project_notes(project_id,id,title,markdown,revision,updated_at)
+        VALUES ('one','a','Tasks','First',4,1),('two','b','Tasks','Second',3,2)`;
+      yield* runMigrations({ toMigrationInclusive: 193 });
+      const rows = yield* sql`SELECT id,title,markdown,revision FROM project_notes ORDER BY id`;
+      assert.deepStrictEqual(rows, [
+        { id: "a", title: "Tasks", markdown: "First", revision: 4 },
+        { id: "b", title: "Tasks", markdown: "Second", revision: 3 },
+      ]);
+    }).pipe(Effect.provide(NodeSqliteClient.layer({ filename: ":memory:" }))),
+  );
+
   it.effect("keeps the migrations that finished before a later one failed", () =>
     Effect.gen(function* () {
       const sql = yield* SqlClient.SqlClient;

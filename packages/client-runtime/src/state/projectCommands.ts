@@ -1,3 +1,4 @@
+import { selectedNote, noteDraft, notesTarget } from "../projectNotes.ts";
 import { msg } from "gt-i18n";
 import { type MarkedText, markedTextEnglish } from "../errors/translatable.ts";
 import { type EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
@@ -24,6 +25,7 @@ import {
   createAtomCommandScheduler,
   createEnvironmentCommand,
   createEnvironmentRpcCommand,
+  createEnvironmentRpcSubscriptionAtomFamily,
   createEnvironmentRpcQueryAtomFamily,
 } from "./runtime.ts";
 import { createProject, deleteProject, updateProject } from "../operations/commands.ts";
@@ -117,6 +119,11 @@ export function createProjectEnvironmentAtoms<R, E>(
       Atom.withLabel(`environment-data:projects:optimistic-file:${key}`),
     ),
   );
+  const notes = createEnvironmentRpcQueryAtomFamily(runtime, {
+    label: "project-notes:read",
+    tag: WS_METHODS.projectNotes,
+    staleTimeMs: 0,
+  });
   const readFile = createEnvironmentRpcQueryAtomFamily(runtime, {
     label: "environment-data:projects:read-file",
     tag: WS_METHODS.projectsReadFile,
@@ -186,6 +193,25 @@ export function createProjectEnvironmentAtoms<R, E>(
       label: "environment-data:projects:list-ignored-files",
       tag: WS_METHODS.projectsListIgnoredFiles,
       staleTimeMs: 15_000,
+    }),
+    notes,
+    saveNote: createEnvironmentRpcCommand(runtime, {
+      label: "project-notes:save",
+      tag: WS_METHODS.saveProjectNote,
+      onSuccess: ({ environmentId, input }, registry, note) =>
+        Effect.sync(() => {
+          const target = { environmentId, projectId: input.projectId };
+          registry.set(noteDraft(target, input.id ?? null), null);
+          const selection = selectedNote(target);
+          if (registry.get(selection) === (input.id ?? null)) registry.set(selection, note.id);
+          registry.refresh(notes(notesTarget(target, note.id)));
+          registry.refresh(notes(notesTarget(target, null)));
+        }),
+    }),
+    noteOpens: createEnvironmentRpcSubscriptionAtomFamily(runtime, {
+      label: "project-notes:open",
+      tag: WS_METHODS.subscribeNoteOpens,
+      idleTtlMs: 0,
     }),
     readFile,
     optimisticFile: (target: OptimisticProjectFileTarget) =>

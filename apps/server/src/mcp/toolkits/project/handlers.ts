@@ -209,6 +209,8 @@ const defaultWorktreeStrategy = Effect.fn("mcp.defaultWorktreeStrategy")(functio
   return { type: "worktree" as const, baseRef: branch };
 });
 
+const noteFailure = ({ message }: { message: string }) =>
+  new OrchestratorMcpFailure({ code: "invalid_request", message });
 const access = Effect.gen(function* () {
   yield* readCaller();
   return yield* Project.ProjectService;
@@ -969,6 +971,40 @@ export const layer = McpToolAccess.toLayer(ProjectToolkit, {
     // Linked work may bring the repository it works in; an existing
     // registered workspace is still refused.
     { linkedCallers: "allowed" },
+  ),
+  t3_notes: McpToolAccess.reads((input) =>
+    Effect.gen(function* () {
+      const context = yield* readCaller();
+      const projectId = yield* resolveProjectId(context, input.projectId);
+      const projects = yield* Project.ProjectService;
+      const result = yield* projects
+        .readNotes({ ...input, projectId })
+        .pipe(Effect.mapError(noteFailure));
+      if (input.open && result.note && context.caller)
+        yield* projects.openNote({
+          projectId: context.caller.projectId,
+          threadId: context.caller.id,
+          id: result.note.id,
+        });
+      return result;
+    }),
+  ),
+  t3_note_save: McpToolAccess.writesEnvironment((input) =>
+    Effect.gen(function* () {
+      const context = yield* readCaller();
+      const projectId = yield* resolveProjectId(context, input.projectId);
+      const projects = yield* Project.ProjectService;
+      const note = yield* projects
+        .saveNote({ ...input, projectId })
+        .pipe(Effect.mapError(noteFailure));
+      if (input.open !== false && context.caller)
+        yield* projects.openNote({
+          projectId: context.caller.projectId,
+          threadId: context.caller.id,
+          id: note.id,
+        });
+      return note;
+    }),
   ),
   t3_project_update: McpToolAccess.writesEnvironment((input) =>
     Effect.gen(function* () {
