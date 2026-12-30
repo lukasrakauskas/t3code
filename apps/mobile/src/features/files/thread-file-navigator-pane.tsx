@@ -1,3 +1,4 @@
+import { NotesButton } from "./ProjectNotes";
 import { resolveFilesystemReadAccess } from "@t3tools/client-runtime/state/filesystem";
 import { projectPanelPath } from "@t3tools/client-runtime/project-entry-path";
 import { environmentSession } from "../../state/session";
@@ -101,6 +102,13 @@ export function ThreadFileNavigatorPane(props: {
         refresh={{ accessibilityLabel: gt`Refresh files`, onPress: entriesQuery.refresh }}
       />
       <ScreenContent insetHorizontal avoidsKeyboard>
+        {canReadFiles && (
+          <NotesButton
+            environmentId={props.environmentId}
+            cwd={props.cwd}
+            open={props.onSelectFile}
+          />
+        )}
         {fileTree}
       </ScreenContent>
     </SheetPane>

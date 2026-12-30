@@ -1,3 +1,4 @@
+import { PROJECT_NOTES, createNotesObserver } from "@t3tools/client-runtime/project-notes";
 import {
   composerRequiresModifier,
   composerShortcutEmpty,
@@ -1260,6 +1261,19 @@ export default function ChatView(props: ChatViewProps) {
     return labels;
   })();
   const activeThreadRef = useActiveThreadRef(activeThread);
+  const [observeNotes] = useState(createNotesObserver);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Route a new agent request to the active file viewer.
+  useEffect(() => {
+    if (
+      observeNotes(
+        activeThreadRef ? scopedThreadKey(activeThreadRef) : null,
+        serverProjection?.messages,
+      ) &&
+      activeThreadRef
+    ) {
+      useRightPanelStore.getState().openFile(activeThreadRef, PROJECT_NOTES);
+    }
+  }, [activeThreadRef, observeNotes, serverProjection?.messages]);
   const activeThreadKey = activeThreadRef ? scopedThreadKey(activeThreadRef) : null;
   const activeEnvironmentServerBrowser = useEnvironmentSupportsServerBrowser(
     activeThreadRef?.environmentId ?? null,

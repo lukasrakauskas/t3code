@@ -1,3 +1,4 @@
+import "~/index.css";
 import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { ProjectEntry } from "@t3tools/contracts/project";
 import { describe, expect, it, vi } from "vite-plus/test";
@@ -9,6 +10,9 @@ import { COMPOSER_MENTION_DRAG_TYPE } from "~/components/chat/composerMentionDra
 import { isMacPlatform } from "~/lib/utils";
 import { render } from "../../../test/render";
 import FileBrowserPanel from "./FileBrowserPanel";
+
+const writeFile = vi.fn(async () => ({ _tag: "Success" }));
+vi.mock("~/state/use-atom-command", () => ({ useAtomCommand: () => writeFile }));
 
 const entries: readonly ProjectEntry[] = [
   { path: "src", kind: "directory" },
@@ -100,6 +104,36 @@ function openContextMenu(row: HTMLElement) {
 }
 
 describe("FileBrowserPanel", () => {
+  it("opens project notes in Markdown preview from the workspace tree", async () => {
+    const preview = vi.fn();
+    await using _screen = await render(
+      <div style={{ width: 320, height: 480, display: "flex" }}>
+        <FileBrowserPanel
+          environmentId={EnvironmentId.make("env-files")}
+          cwd="/repo"
+          projectName="repo"
+          selectedPath={null}
+          selectedPathRevealId={0}
+          onOpenFile={vi.fn()}
+          onOpenFilePreview={preview}
+          workspaceMutationId={null}
+        />
+      </div>,
+    );
+    await page.getByRole("button", { name: "Notes" }).click();
+    expect(writeFile).toHaveBeenCalledWith(
+      expect.objectContaining({
+        input: expect.objectContaining({
+          cwd: "/repo",
+          relativePath: "NOTES.md",
+          createOnly: true,
+          ifRevisions: [],
+        }),
+      }),
+    );
+    await vi.waitFor(() => expect(preview).toHaveBeenCalledWith("NOTES.md"));
+  });
+
   it("dragging a file row carries a composer mention without opening it, and dragend restores the selection", async () => {
     using _listing = withDirectoryListing([...entries, { path: "LICENSE", kind: "file" }]);
     const onOpenFile = vi.fn();

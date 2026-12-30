@@ -25,6 +25,16 @@ On web and desktop, a file link in the chat opens in a dialog, so the right pane
 - Files outside the workspace open read-only.
 - Edits save on their own. If an agent changes the same file while you edit it, T3 Code keeps both texts and asks which one to use.
 
+### Project notes
+
+Open **Files → Notes** to create or reopen `NOTES.md` at the workspace root. Threads in the same workspace share this file. Separate Git worktrees have separate copies. The file appears in Git like any other Markdown document, so check its contents before committing it.
+
+Use Markdown for headings, tables, links and checklists. Tap a checkbox in the preview to update it. On mobile, choose **Edit** and **Save** for text changes. Closing the panel leaves the saved file in place. For an interactive chart, link a self-contained HTML file from the note and open it in the file viewer.
+
+To have an agent update the note and open it beside the conversation, try this prompt while the thread is open.
+
+> Read NOTES.md in the workspace root or create it if missing. Update the checklist with today's progress, preserve my edits, and finish your reply with `[Notes](NOTES.md)` on its own line.
+
 ## Inline review comments
 
 Select lines in any diff or workspace file to leave a review comment. Comments attach to your composer as inline context chips so you can collect feedback across multiple files and send it to the agent in one message.

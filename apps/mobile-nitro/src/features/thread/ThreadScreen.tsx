@@ -1,3 +1,4 @@
+import { PROJECT_NOTES, createNotesObserver } from "@t3tools/client-runtime/project-notes";
 import { resolveThreadRequest } from "@t3tools/client-runtime/state/thread-status";
 import { cutOffRun } from "@t3tools/client-runtime/state/thread-history-merge";
 import { hasPendingMergeBack } from "@t3tools/client-runtime/state/thread-workflows";
@@ -596,6 +597,20 @@ export function ThreadScreen(props?: { readonly inspectorPreview?: ThreadInspect
   }, [environmentId, projectId]);
 
   const projection = thread?.projection ?? null;
+  const [observeNotes] = useState(createNotesObserver);
+  useEffect(() => {
+    if (observeNotes(focused && !inspectorPreview ? threadId : null, projection?.messages)) {
+      navigation.push("ThreadFile", { environmentId, threadId, path: PROJECT_NOTES });
+    }
+  }, [
+    observeNotes,
+    focused,
+    inspectorPreview,
+    threadId,
+    environmentId,
+    projection?.messages,
+    navigation,
+  ]);
   const promptSuggestion = usePromptSuggestion(environmentId, shell, projection?.runs ?? []);
   const isProviderSubagent = shell !== null && isProviderNativeSubagentThread(shell.source);
   const handoffClosesComposer = shell !== null && threadHandoffClosesComposer(shell.handoff);

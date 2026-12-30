@@ -1,3 +1,4 @@
+import { PROJECT_NOTES, createNotesObserver } from "@t3tools/client-runtime/project-notes";
 import { leadingBoundary } from "@t3tools/client-runtime/composer-editor/inline-context-references";
 import { ChildThreadApprovals } from "./ChildThreadApprovals";
 import { useFormattingLocale } from "../../i18n/formattingLocale";
@@ -510,6 +511,27 @@ function ThreadTimelineFeed(
   );
   const [feedCache] = useState(createThreadFeedCache);
   const projectedMessages = structure?.projection.messages;
+  const notesNavigation = useNavigation();
+  const notesFocused = useIsFocused();
+  const [observeNotes] = useState(createNotesObserver);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Route a new agent request to the active file viewer.
+  useEffect(() => {
+    if (observeNotes(notesFocused ? threadKey : null, projectedMessages)) {
+      notesNavigation.navigate("ThreadFile", {
+        environmentId: String(feedProps.environmentId),
+        threadId: String(feedProps.threadId),
+        path: [PROJECT_NOTES],
+      });
+    }
+  }, [
+    observeNotes,
+    notesFocused,
+    threadKey,
+    projectedMessages,
+    notesNavigation,
+    feedProps.environmentId,
+    feedProps.threadId,
+  ]);
   const pendingCreation =
     pendingCreationMessage !== null &&
     !projectedMessages?.some((message) => message.id === pendingCreationMessage.messageId)

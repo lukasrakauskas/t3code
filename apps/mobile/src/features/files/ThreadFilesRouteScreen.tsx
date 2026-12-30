@@ -1,3 +1,5 @@
+import { NotesEditor, NotesButton } from "./ProjectNotes";
+import { PROJECT_NOTES } from "@t3tools/client-runtime/project-notes";
 import { formatFilePathForClipboard } from "@t3tools/client-runtime/media-actions";
 import { projectEntryPath, projectPanelPath } from "@t3tools/client-runtime/project-entry-path";
 import { resolvePathLinkTarget } from "@t3tools/shared/fileLinks";
@@ -376,6 +378,7 @@ function FileContent(props: {
           cwd={props.cwd}
           environmentId={props.environmentId}
           markdown={props.fileContents}
+          editableNotes={!props.truncated}
           relativePath={props.relativePath}
           threadId={props.threadId}
           onRefresh={props.onRefresh}
@@ -640,6 +643,7 @@ export function ThreadFilesTreeScreen(props: ThreadFilesRouteScreenProps) {
         onBack={handleReturnToThread}
       />
       <ScreenContent avoidsKeyboard>
+        <NotesButton environmentId={environmentId} cwd={cwd} open={handleSelectFile} />
         <FileTreeBrowser
           key={JSON.stringify([environmentId, cwd])}
           revealSelection={entriesQuery.revealSelection}
@@ -1234,6 +1238,15 @@ export function ThreadFileScreen(props: ThreadFileRouteScreenProps) {
         actions={fileMenuActions}
       />
       <ScreenContent>
+        {relativePath === PROJECT_NOTES && cwd && fileContents !== null && !fileTruncated && (
+          <NotesEditor
+            key={previewKey}
+            environmentId={environmentId}
+            cwd={cwd}
+            contents={fileContents}
+            refresh={fileQuery.refresh}
+          />
+        )}
         <FileContent
           key={previewKey}
           activeMode={resolvedActiveMode}

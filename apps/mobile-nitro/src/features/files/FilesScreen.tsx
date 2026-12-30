@@ -1,3 +1,4 @@
+import { NotesButton } from "./ProjectNotes.tsx";
 import { projectEntryPath, projectPanelPath } from "@t3tools/client-runtime/project-entry-path";
 import { msg } from "gt-i18n";
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
@@ -586,6 +587,9 @@ function ThreadFilesBrowser(props: {
             clearsAtOnce: true,
           }}
         />
+        {readable && (
+          <NotesButton environmentId={props.environmentId} cwd={readable} open={props.onOpenFile} />
+        )}
         <List
           dataSource={rows}
           renderers={renderers}
