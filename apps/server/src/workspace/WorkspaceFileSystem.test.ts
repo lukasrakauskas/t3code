@@ -546,17 +546,6 @@ it.layer(layerTest, { excludeTestServices: true })("WorkspaceFileSystemLive", (i
       }),
     );
 
-    it.effect("initializing notes never replaces existing work", () =>
-      Effect.gen(function* () {
-        const workspace = yield* WorkspaceFileSystem.WorkspaceFileSystem;
-        const cwd = yield* makeTempDir;
-        const input = { cwd, relativePath: "NOTES.md", createOnly: true, ifRevisions: [] };
-        yield* workspace.writeFile({ ...input, contents: "Original" });
-        yield* workspace.writeFile({ ...input, contents: "Replacement" });
-        expect((yield* workspace.readFile(input)).contents).toBe("Original");
-      }),
-    );
-
     it.effect("replaces only the text that a save was made from", () =>
       Effect.gen(function* () {
         const workspaceFileSystem = yield* WorkspaceFileSystem.WorkspaceFileSystem;

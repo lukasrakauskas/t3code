@@ -542,7 +542,17 @@ import {
   SourceControlSignInResult,
 } from "./sourceControl.ts";
 import { VcsError } from "./vcs.ts";
-import { Project, ProjectMutation, ProjectMutationError } from "./project.ts";
+import {
+  Project,
+  ProjectMutation,
+  ProjectMutationError,
+  ProjectNote,
+  ProjectNoteError,
+  ProjectNoteOpen,
+  ProjectNotesInput,
+  ProjectNotesResult,
+  SaveProjectNoteInput,
+} from "./project.ts";
 
 export const WS_METHODS = {
   projectsListEntries: "projects.listEntries",
@@ -551,6 +561,9 @@ export const WS_METHODS = {
   projectsSearchContents: "projects.searchContents",
   projectsSearchEntries: "projects.searchEntries",
   projectsWriteFile: "projects.writeFile",
+  projectNotes: "projects.notes",
+  saveProjectNote: "projects.saveNote",
+  subscribeNoteOpens: "subscribeNoteOpens",
   projectsMutate: "projects.mutate",
   projectsEnsureScratch: "projects.ensureScratch",
   projectsCreateNew: "projects.createNew",
@@ -1878,6 +1891,22 @@ const WsProjectsWriteFileRpc = Rpc.make(WS_METHODS.projectsWriteFile, {
   error: Schema.Union([ProjectWriteFileError, EnvironmentAuthorizationError]),
 });
 
+const WsProjectNotesRpc = Rpc.make(WS_METHODS.projectNotes, {
+  payload: ProjectNotesInput,
+  success: ProjectNotesResult,
+  error: Schema.Union([ProjectNoteError, EnvironmentAuthorizationError]),
+});
+const WsSaveProjectNoteRpc = Rpc.make(WS_METHODS.saveProjectNote, {
+  payload: SaveProjectNoteInput,
+  success: ProjectNote,
+  error: Schema.Union([ProjectNoteError, EnvironmentAuthorizationError]),
+});
+const WsSubscribeNoteOpensRpc = Rpc.make(WS_METHODS.subscribeNoteOpens, {
+  payload: Schema.Struct({ threadId: ThreadId }),
+  success: ProjectNoteOpen,
+  error: EnvironmentAuthorizationError,
+  stream: true,
+});
 const WsProjectsMutateRpc = Rpc.make(WS_METHODS.projectsMutate, {
   payload: ProjectMutation,
   success: Project,
@@ -2992,6 +3021,9 @@ export const WsRpcGroup = RpcGroup.make(
   WsProjectsCreateFromThreadRpc,
   WsThreadsMoveWorkspaceRpc,
   WsProjectsWriteFileRpc,
+  WsProjectNotesRpc,
+  WsSaveProjectNoteRpc,
+  WsSubscribeNoteOpensRpc,
   WsProjectsMutateRpc,
   WsShellOpenInEditorRpc,
   WsFilesystemBrowseRpc,

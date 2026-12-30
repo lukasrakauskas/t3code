@@ -1,4 +1,6 @@
-import { PROJECT_NOTES, createNotesObserver } from "@t3tools/client-runtime/project-notes";
+import { projectEnvironment } from "../../state/projects.ts";
+import { useOptionalAtomValue } from "../../state/optionalAtom.ts";
+import { selectedNote } from "@t3tools/client-runtime/project-notes";
 import { resolveThreadRequest } from "@t3tools/client-runtime/state/thread-status";
 import { cutOffRun } from "@t3tools/client-runtime/state/thread-history-merge";
 import { hasPendingMergeBack } from "@t3tools/client-runtime/state/thread-workflows";
@@ -596,21 +598,26 @@ export function ThreadScreen(props?: { readonly inspectorPreview?: ThreadInspect
     void savePreferences({ lastThreadProject: { environmentId, projectId } });
   }, [environmentId, projectId]);
 
-  const projection = thread?.projection ?? null;
-  const [observeNotes] = useState(createNotesObserver);
+  const notesAvailable = useAtomValue(
+    serverEnvironment.configValueAtom(environmentId),
+    (config) => config?.environment.capabilities.projectNotes === true,
+  );
+  const noteResult = useOptionalAtomValue(
+    notesAvailable && focused && !inspectorPreview
+      ? projectEnvironment.noteOpens({ environmentId, input: { threadId } })
+      : null,
+  );
+  const noteOpen = noteResult?._tag === "Success" ? noteResult.value : null;
+  const seenNote = useRef(noteOpen);
   useEffect(() => {
-    if (observeNotes(focused && !inspectorPreview ? threadId : null, projection?.messages)) {
-      navigation.push("ThreadFile", { environmentId, threadId, path: PROJECT_NOTES });
-    }
-  }, [
-    observeNotes,
-    focused,
-    inspectorPreview,
-    threadId,
-    environmentId,
-    projection?.messages,
-    navigation,
-  ]);
+    if (seenNote.current === noteOpen) return;
+    seenNote.current = noteOpen;
+    if (!noteOpen || noteOpen.threadId !== threadId || noteOpen.projectId !== projectId) return;
+    const target = { environmentId, projectId };
+    appAtomRegistry.set(selectedNote(target), noteOpen.id);
+    navigation.push("ProjectNotes", target);
+  }, [environmentId, threadId, projectId, noteOpen, navigation]);
+  const projection = thread?.projection ?? null;
   const promptSuggestion = usePromptSuggestion(environmentId, shell, projection?.runs ?? []);
   const isProviderSubagent = shell !== null && isProviderNativeSubagentThread(shell.source);
   const handoffClosesComposer = shell !== null && threadHandoffClosesComposer(shell.handoff);
@@ -1194,6 +1201,9 @@ export function ThreadScreen(props?: { readonly inspectorPreview?: ThreadInspect
           },
         ]
       : []),
+    ...(notesAvailable && projectId && !inspectorPreview
+      ? [{ id: "notes", title: m(msg("Notes")), systemImage: "doc.text" }]
+      : []),
     ...(cwd === null || inspectorPreview !== undefined
       ? []
       : [
@@ -1447,6 +1457,8 @@ export function ThreadScreen(props?: { readonly inspectorPreview?: ThreadInspect
                       else navigation.push("ThreadTerminal", { environmentId, threadId });
                     } else if (id === "inspector") {
                       toggleInspectorMode(activeInspectorMode);
+                    } else if (id === "notes" && projectId) {
+                      navigation.push("ProjectNotes", { environmentId, projectId });
                     } else if (id === "files") {
                       if (canUseInspector) toggleInspectorMode("files");
                       else navigation.push("ThreadFiles", { environmentId, threadId });

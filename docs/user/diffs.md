@@ -15,6 +15,14 @@ In [multi-repo projects](./multi-repo-projects.md), use the repository picker be
 
 - **Find in diff**: Click into a diff and press `mod+f` to search across all loaded files (automatically unfolds matching files; `Enter` / `Shift+Enter` navigates matches).
 
+## Project notes
+
+Open the right panel, select **+** and choose **Notes**. Choose **New note**, give it a title, write in Markdown and select **Save**. Use **Edit** to change the title or text. Checkboxes save when you select them. Choose **Notes** above a document to return to the list.
+
+Notes live in the T3 server database. Threads and worktrees in the same project share them, and closing the tab leaves them saved. On mobile, open **Notes** from the thread controls.
+
+An agent with T3 project tools can create, rename and open notes. For example, ask it to “Create a note called Release checklist, add the outstanding tasks and open it here.” If someone changes a note while you edit it, save will reject the stale version. Copy your changes before cancelling and refreshing.
+
 ## Workspace files
 
 Open files from agent file links, the file picker, or the Diff pane to read or edit them (editing over a remote connection requires `filesystem:write`).
@@ -24,16 +32,6 @@ On web and desktop, a file link in the chat opens in a dialog, so the right pane
 - Supports syntax-highlighted code/JSON, rendered and raw views for Markdown, HTML, CSV, and TSV, PDF previews, and ZIP browsing. Large files open automatically when the app and environment run on the same machine. If a remote file exceeds the preview download limit, select **Load anyway**.
 - Files outside the workspace open read-only.
 - Edits save on their own. If an agent changes the same file while you edit it, T3 Code keeps both texts and asks which one to use.
-
-### Project notes
-
-Open **Files → Notes** to create or reopen `NOTES.md` at the workspace root. Threads in the same workspace share this file. Separate Git worktrees have separate copies. The file appears in Git like any other Markdown document, so check its contents before committing it.
-
-Use Markdown for headings, tables, links and checklists. Tap a checkbox in the preview to update it. On mobile, choose **Edit** and **Save** for text changes. Closing the panel leaves the saved file in place. For an interactive chart, link a self-contained HTML file from the note and open it in the file viewer.
-
-To have an agent update the note and open it beside the conversation, try this prompt while the thread is open.
-
-> Read NOTES.md in the workspace root or create it if missing. Update the checklist with today's progress, preserve my edits, and finish your reply with `[Notes](NOTES.md)` on its own line.
 
 ## Inline review comments
 

@@ -27,6 +27,10 @@ import {
   PROJECT_TRACKED_FOLDERS_MAX,
   Project,
   ProjectCreatePayload,
+  ProjectNotesInput,
+  ProjectNotesResult,
+  ProjectNote,
+  SaveProjectNoteInput,
   ProjectUpdatePayload,
 } from "@t3tools/contracts/project";
 import { RepositoryIdentity } from "@t3tools/contracts/environment";
@@ -129,6 +133,27 @@ const ProjectCreateTool = Tool.make("t3_project_create", {
   }),
   success: Schema.Struct({ ...Project.fields, commitError: Schema.optional(Schema.String) }),
   dependencies: [...shared.dependencies, ManagedProjectFolders.ManagedProjectFolders],
+}).annotate(Tool.Destructive, true);
+const noteTarget = {
+  environmentId: OrchestratorMcpEnvironmentTarget,
+  projectId: Schema.optional(ProjectId),
+  open: Schema.optional(
+    Schema.Boolean.annotate({ description: "Show this note in the current thread's Notes tab." }),
+  ),
+};
+const ProjectNotesTool = Tool.make("t3_notes", {
+  ...shared,
+  description:
+    "List named notes in this project. Pass id to read the full Markdown and revision, with open:true to show it beside the conversation. Notes are shared across project threads.",
+  parameters: Schema.Struct({ ...ProjectNotesInput.fields, ...noteTarget }),
+  success: ProjectNotesResult,
+}).annotate(Tool.Destructive, false);
+const SaveProjectNoteTool = Tool.make("t3_note_save", {
+  ...shared,
+  description:
+    "Create a named Markdown note in the project's Notes tab. To edit or rename, read with t3_notes first and supply its id and revision along with the full updated title and markdown. Opens the note in this thread unless open:false.",
+  parameters: Schema.Struct({ ...SaveProjectNoteInput.fields, ...noteTarget }),
+  success: ProjectNote,
 }).annotate(Tool.Destructive, true);
 const ProjectUpdateTool = Tool.make("t3_project_update", {
   ...shared,
@@ -303,6 +328,8 @@ export const ProjectToolkit = Toolkit.make(
   ProjectListTool,
   ProjectReadTool,
   ProjectCreateTool,
+  ProjectNotesTool,
+  SaveProjectNoteTool,
   ProjectUpdateTool,
   ProjectDeleteTool,
   ProjectCloneTool,

@@ -193,6 +193,7 @@ export type DetailRoutes = AddProjectRoutes & {
   /** apps/mobile's review comment sheet for the line selection the review screen holds. */
   ThreadReviewComment: { readonly environmentId: EnvironmentId; readonly threadId: ThreadId };
   /** A folder of the thread's workspace; `directory` is relative to it, the root when absent. */
+  ProjectNotes: { readonly projectId: ProjectId; readonly environmentId: EnvironmentId };
   ThreadFiles: {
     readonly environmentId: EnvironmentId;
     readonly threadId: ThreadId;

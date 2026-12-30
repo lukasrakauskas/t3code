@@ -1,3 +1,5 @@
+import { ProjectNotesResult } from "@t3tools/contracts/project";
+import * as Schema from "effect/Schema";
 // oxlint-disable effecttsgo/node-builtin-import -- a directory junction needs no privilege on Windows.
 import * as NodeFSP from "node:fs/promises";
 import * as NodeServices from "@effect/platform-node/NodeServices";
@@ -1254,6 +1256,57 @@ it.effect("an agent cannot delete the built-in scratch project, even with force"
       expect(refused.at(-1)?.result).toMatchObject({
         code: "invalid_request",
         message: expect.stringMatching(/scratch|no project/i),
+      });
+    }),
+  ),
+);
+
+const decodeNotes = Schema.decodeUnknownEffect(ProjectNotesResult);
+it.effect("named project notes keep separate identities and reject stale edits", () =>
+  Effect.scoped(
+    Effect.gen(function* () {
+      const threadId = ThreadId.make("thread:editor");
+      const { projectId, call, built } = yield* clientLaunchHarness({
+        runtimeModeCeiling: "full-access",
+        launched: [],
+        callerThread: {
+          ...liveThreadShell(threadId, {
+            runtimeMode: "full-access",
+            interactionMode: "default",
+            activeRunId: RunId.make("run:notes"),
+          }),
+          projectId: ProjectId.make("project:client-target"),
+          providerInstanceId: ProviderInstanceId.make("claudeAgent"),
+          modelSelection: {
+            instanceId: ProviderInstanceId.make("claudeAgent"),
+            model: "claude-opus",
+          },
+        },
+      });
+      const service = yield* Project.ProjectService.pipe(Effect.provideContext(built));
+      const opens = yield* Stream.toQueue(service.noteOpens(threadId), { capacity: "unbounded" });
+      yield* Effect.yieldNow;
+      const create = yield* call("t3_note_save", {
+        title: "Release",
+        markdown: "- [ ] Ship",
+      });
+      expect(create.at(-1)?.result).toMatchObject({ title: "Release", revision: 1 });
+      const first = yield* Queue.take(opens);
+      expect(first).toMatchObject({ projectId, threadId });
+      yield* call("t3_note_save", { projectId, title: "Design", markdown: "Diagram", open: false });
+      yield* call("t3_notes", { id: first.id, open: true });
+      expect(yield* Queue.take(opens)).toEqual(first);
+      const index = yield* call("t3_notes", { projectId });
+      const { notes } = yield* decodeNotes(index.at(-1)?.result);
+      expect(notes).toHaveLength(2);
+      const id = notes.find((n) => n.title === "Release")!.id;
+      const edit = { projectId, id, revision: 1, title: "Shipped", markdown: "- [x] Ship" };
+      yield* call("t3_note_save", edit);
+      const stale = yield* call("t3_note_save", { ...edit, title: "Old" });
+      expect(stale.at(-1)?.result).toMatchObject({ code: "invalid_request" });
+      const read = yield* call("t3_notes", { projectId, id });
+      expect(read.at(-1)?.result).toMatchObject({
+        note: { title: "Shipped", revision: 2, markdown: "- [x] Ship" },
       });
     }),
   ),

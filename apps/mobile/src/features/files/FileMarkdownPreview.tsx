@@ -1,8 +1,3 @@
-import { useAtomValue } from "@effect/atom-react";
-import { PROJECT_NOTES, toggleNoteTask } from "@t3tools/client-runtime/project-notes";
-import { markdownTaskMarkerOffset } from "@t3tools/shared/markdownTaskList";
-import { projectEnvironment } from "../../state/projects";
-import { useAtomCommand } from "../../state/use-atom-command";
 import { settlePromise } from "@t3tools/client-runtime/state/runtime";
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { resolveMobileMarkdownMediaSource } from "../../lib/markdownMediaSource";
@@ -128,7 +123,6 @@ function useMarkdownSplit(markdown: string) {
 export function FileMarkdownPreview(props: {
   readonly cwd: string;
   readonly captured?: boolean;
-  readonly editableNotes?: boolean;
   readonly environmentId: EnvironmentId;
   readonly markdown: string;
   readonly relativePath: string;
@@ -284,32 +278,9 @@ export function FileMarkdownPreview(props: {
   const refreshControl = props.onRefresh ? (
     <RefreshControl refreshing={isPullRefreshing} onRefresh={() => void handlePullToRefresh()} />
   ) : undefined;
-  const write = useAtomCommand(projectEnvironment.writeFile);
-  const writable = useAtomValue(projectEnvironment.writeFile.permissionAtom(props.environmentId));
-  const canToggle = writable && props.editableNotes && props.relativePath === PROJECT_NOTES;
-  const renderMarkdown = (markdown: string, index: number) => (
+  const renderMarkdown = (markdown: string) => (
     <SelectableMarkdownText
       markdown={markdown}
-      onTaskListItemPress={
-        canToggle
-          ? (event) => {
-              const offset = markdownTaskMarkerOffset(
-                markdown,
-                event.index,
-                event.text,
-                event.checked,
-              );
-              if (offset === null) return;
-              const start = pieces
-                .slice(0, index)
-                .reduce((sum, piece) => sum + piece.text.length, 0);
-              void write({
-                environmentId: props.environmentId,
-                input: toggleNoteTask(props.cwd, props.markdown, start + offset, event.checked),
-              }).then(() => props.onRefresh?.());
-            }
-          : undefined
-      }
       fileEmbedLabel={(href) => markdownFileEmbedLabel(href, mediaContext, false)}
       onLinkPress={onLinkPress}
       renderImage={renderImage}
@@ -359,9 +330,9 @@ export function FileMarkdownPreview(props: {
           paddingBottom: 18 + bottomInset,
         }}
         ItemSeparatorComponent={PieceSeparator}
-        renderItem={({ item, index }) => (
+        renderItem={({ item }) => (
           <View className="mx-auto w-full max-w-[760px]">
-            {renderMarkdown(withMarkdownDefinitions(item.text, definitions), index)}
+            {renderMarkdown(withMarkdownDefinitions(item.text, definitions))}
           </View>
         )}
       />

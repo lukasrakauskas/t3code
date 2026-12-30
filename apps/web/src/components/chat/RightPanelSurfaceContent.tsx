@@ -1,3 +1,4 @@
+import { NotesPanel } from "./NotesPanel";
 import { useGT } from "gt-react";
 import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import type { EditorId } from "@t3tools/contracts/editor";
@@ -253,6 +254,15 @@ function SelectedSurface(props: RightPanelSurfaceContentProps) {
   const gt = useGT();
   if (surface === null) return null;
   switch (surface.kind) {
+    case "notes":
+      return props.files.projectId ? (
+        <NotesPanel
+          environmentId={props.environmentId}
+          projectId={props.files.projectId}
+          threadRef={threadRef}
+          cwd={props.files.workspaceRoot}
+        />
+      ) : null;
     case "preview":
       return (
         <Suspense fallback={null}>

@@ -1,3 +1,4 @@
+import { NotesScreen } from "../features/notes/NotesScreen.tsx";
 import { msg } from "gt-i18n";
 import { createStackNavigator } from "nitro-ui-navigation";
 
@@ -224,6 +225,11 @@ export function detailScreens(m: MessageResolver) {
         name="ThreadReviewComment"
         component={ReviewCommentScreen}
         options={{ title: m(msg("Add comment")) }}
+      />
+      <DetailStack.Screen
+        name="ProjectNotes"
+        component={NotesScreen}
+        options={{ title: m(msg("Notes")) }}
       />
       <DetailStack.Screen
         name="ThreadFiles"

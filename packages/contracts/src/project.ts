@@ -571,8 +571,6 @@ export const ProjectWriteFileInput = Schema.Struct({
   // `fileContentRevision` of each text this write may replace. A file with any other text than these
   // and `contents`, or a deleted one, stays as it is and the write fails with `changed_on_disk`.
   // Omitted, it replaces what is there.
-  // Initialize a missing file without replacing an existing one.
-  createOnly: Schema.optional(Schema.Boolean),
   ifRevisions: Schema.optional(Schema.Array(Schema.String)),
 });
 export type ProjectWriteFileInput = typeof ProjectWriteFileInput.Type;
@@ -634,3 +632,36 @@ export class ProjectWriteFileError extends Schema.TaggedError<ProjectWriteFileEr
     } as any);
   }
 }
+
+export const ProjectNoteSummary = Schema.Struct({
+  id: Schema.NonEmptyString,
+  title: TrimmedNonEmptyString.check(Schema.isMaxLength(160)),
+  revision: PositiveInt,
+});
+export const ProjectNote = Schema.Struct({
+  ...ProjectNoteSummary.fields,
+  markdown: Schema.String.check(Schema.isMaxLength(256_000)),
+});
+export type ProjectNote = typeof ProjectNote.Type;
+export const ProjectNotesInput = Schema.Struct({
+  projectId: ProjectId,
+  id: Schema.optional(ProjectNote.fields.id),
+});
+export const ProjectNotesResult = Schema.Struct({
+  notes: Schema.Array(ProjectNoteSummary),
+  note: Schema.NullOr(ProjectNote),
+});
+export const SaveProjectNoteInput = Schema.Struct({
+  ...ProjectNotesInput.fields,
+  title: ProjectNote.fields.title,
+  markdown: ProjectNote.fields.markdown,
+  revision: Schema.optional(PositiveInt),
+});
+export class ProjectNoteError extends Schema.TaggedError<ProjectNoteError>()("ProjectNoteError", {
+  message: Schema.String,
+}) {}
+export const ProjectNoteOpen = Schema.Struct({
+  projectId: ProjectId,
+  threadId: ThreadId,
+  id: ProjectNote.fields.id,
+});

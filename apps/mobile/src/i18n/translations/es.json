@@ -1,5 +1,13 @@
 {
+  "6d178c6fc3a15ff1": "Leyó las notas del proyecto",
+  "29f811b03bafc7e8": "Intentó leer las notas del proyecto",
+  "879023bee4a118b9": "Guardó las notas del proyecto",
+  "042fba754d4fd182": "Intentó guardar las notas del proyecto",
   "5d70d8f4b4a9f151": "Notas",
+  "8aee23987f89a680": "Nueva nota",
+  "bbbd136830f44c8a": "Aún no hay notas",
+  "b8280dcc9dac7ca8": "Título",
+  "7990e7f8e8200a0f": "Markdown",
   "50b334d6f70f8d11": "Audio original",
   "e5b62c3f63ffccc9": "Adjunta la grabación sin transcribirla cuando el modelo admita audio.",
   "a412efdadf33bfca": "Este modelo admite audio. Puedes activar el audio original en los ajustes de voz.",

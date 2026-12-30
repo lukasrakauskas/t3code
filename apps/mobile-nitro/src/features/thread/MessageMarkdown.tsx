@@ -837,7 +837,6 @@ function InlineResolvedMarkdown(props: {
   readonly environmentId: EnvironmentId;
   readonly inlineAssets: ReadonlyArray<InlineAssetEntry>;
   readonly onLinkPress: (url: string) => void;
-  readonly onTaskListItemPress?: MessageMarkdownProps["onTaskListItemPress"];
   readonly onCite?: MessageMarkdownProps["onCite"];
   readonly linkMenusJson: string;
   readonly onLinkMenuAction: (url: string, id: string) => void;
@@ -887,7 +886,6 @@ function InlineResolvedMarkdown(props: {
         onLinkPress={props.onLinkPress}
         linkMenusJson={props.linkMenusJson}
         onCite={props.onCite}
-        {...(props.onTaskListItemPress && { onTaskListItemPress: props.onTaskListItemPress })}
         onLinkMenuAction={props.onLinkMenuAction}
         linksJson={props.linksJson}
         variant={props.variant}
@@ -900,7 +898,6 @@ function InlineResolvedMarkdown(props: {
 }
 
 interface MessageMarkdownProps {
-  readonly onTaskListItemPress?: (index: number, checked: boolean, text: string) => void;
   readonly onCite?: ((text: string, start: number, end: number) => void) | undefined;
   readonly threadRef: ScopedThreadRef;
   readonly text: string;
@@ -1206,7 +1203,6 @@ const MessageMarkdownContent = memo(function MessageMarkdownContent(
         onLinkPress={openInlineLink}
         linkMenusJson={linkMenusJson}
         onCite={props.onCite}
-        {...(props.onTaskListItemPress && { onTaskListItemPress: props.onTaskListItemPress })}
         onLinkMenuAction={onLinkMenuAction}
         linksJson={props.linksJson}
         variant={props.variant}
@@ -1225,7 +1221,6 @@ const MessageMarkdownContent = memo(function MessageMarkdownContent(
       onLinkPress={openInlineLink}
       linkMenusJson={linkMenusJson}
       onCite={props.onCite}
-      {...(props.onTaskListItemPress && { onTaskListItemPress: props.onTaskListItemPress })}
       onLinkMenuAction={onLinkMenuAction}
       linksJson={props.linksJson}
       variant={props.variant}

@@ -638,6 +638,16 @@ export function summarizeT3ToolCalls(
           );
       break;
     }
+    case "note-read":
+      label = done
+        ? resolve(msg("Read project notes"))
+        : resolve(msg("Tried to read project notes"));
+      break;
+    case "note-save":
+      label = done
+        ? resolve(msg("Saved project notes"))
+        : resolve(msg("Tried to save project notes"));
+      break;
     case "project-read": {
       const count = countEntities(projectIds);
       label = done

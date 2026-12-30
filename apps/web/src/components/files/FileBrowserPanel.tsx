@@ -1,7 +1,3 @@
-import { useAtomValue } from "@effect/atom-react";
-import { PROJECT_NOTES, initializeNotes } from "@t3tools/client-runtime/project-notes";
-import { projectEnvironment } from "~/state/projects";
-import { useAtomCommand } from "~/state/use-atom-command";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { projectEntryPath, projectPanelPath } from "@t3tools/client-runtime/project-entry-path";
 import { contextMenuSourceOf } from "../../contextMenuSource";
@@ -198,16 +194,6 @@ export default function FileBrowserPanel({
   hostFolder = false,
   answersPanelFind = false,
 }: FileBrowserPanelProps) {
-  const writeFile = useAtomCommand(projectEnvironment.writeFile);
-  const canWrite = useAtomValue(projectEnvironment.writeFile.permissionAtom(environmentId));
-  const openNotes = async () => {
-    if (canWrite) {
-      const result = await writeFile({ environmentId, input: initializeNotes(cwd) });
-      if (result._tag !== "Success") return;
-    }
-    if (onOpenFilePreview) onOpenFilePreview(PROJECT_NOTES);
-    else onOpenFile(PROJECT_NOTES, "kept");
-  };
   const selectedPath =
     requestedPath && !hostFolder ? projectEntryPath(requestedPath) : requestedPath;
   const hostEntryPath = (path: string) => joinHostPath(cwd, path);
@@ -765,11 +751,6 @@ export default function FileBrowserPanel({
         className="flex h-10 min-h-10 shrink-0 items-center gap-1 border-b border-border/60 bg-background px-2 in-data-[preview-panel-mode=inline]:mb-1 in-data-[preview-panel-mode=inline]:h-9 in-data-[preview-panel-mode=inline]:min-h-9 in-data-[preview-panel-mode=inline]:border-b-transparent"
         data-surface-subheader
       >
-        {!hostFolder && (
-          <Button variant="ghost" size="sm" onClick={() => void openNotes()}>
-            <T>Notes</T>
-          </Button>
-        )}
         <RefreshFilesButton isPending={isPending} onRefresh={handleRefresh} />
         <FileSearchField
           ref={searchInputRef}

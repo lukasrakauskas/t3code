@@ -753,7 +753,6 @@ export const make = Effect.gen(function* () {
     replacesFile: boolean,
   ) {
     const realTargetPath = target.realTargetPath;
-    if (input.createOnly && replacesFile) return { relativePath: target.relativePath };
     const base64 = input.encoding === "base64";
     // readFile decodes the BOM away, so an editor save would otherwise drop it from the file.
     const keepsBom =
@@ -764,7 +763,7 @@ export const make = Effect.gen(function* () {
     const contents = keepsBom ? UTF8_BOM + input.contents : input.contents;
 
     let compared: ProjectReadFileResult | null = null;
-    if (!input.createOnly && input.ifRevisions !== undefined) {
+    if (input.ifRevisions !== undefined) {
       // The text to write is fine too: another client, or a save whose answer got lost, wrote it.
       const accepted = [...input.ifRevisions, fileContentRevision(input.contents)];
       compared = yield* readTarget(
@@ -801,14 +800,10 @@ export const make = Effect.gen(function* () {
     );
     yield* Effect.tryPromise({
       try: () =>
-        input.createOnly
-          ? NodeFSP.writeFile(realTargetPath, base64 ? decodeBase64(input.contents) : contents, {
-              flag: "wx",
-            })
-          : base64
-            ? // `compared` holds base64 text here, not what is in the file.
-              replaceContents(realTargetPath, decodeBase64(input.contents), null)
-            : replaceContents(realTargetPath, contents, compared),
+        base64
+          ? // `compared` holds base64 text here, not what is in the file.
+            replaceContents(realTargetPath, decodeBase64(input.contents), null)
+          : replaceContents(realTargetPath, contents, compared),
       catch: (cause) =>
         new WorkspaceFileSystemOperationError({
           workspaceRoot: input.cwd,

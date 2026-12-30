@@ -1,4 +1,5 @@
-import { PROJECT_NOTES, createNotesObserver } from "@t3tools/client-runtime/project-notes";
+import { projectEnvironment } from "~/state/projects";
+import { selectedNote, notesTarget } from "@t3tools/client-runtime/project-notes";
 import {
   composerRequiresModifier,
   composerShortcutEmpty,
@@ -1261,19 +1262,6 @@ export default function ChatView(props: ChatViewProps) {
     return labels;
   })();
   const activeThreadRef = useActiveThreadRef(activeThread);
-  const [observeNotes] = useState(createNotesObserver);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Route a new agent request to the active file viewer.
-  useEffect(() => {
-    if (
-      observeNotes(
-        activeThreadRef ? scopedThreadKey(activeThreadRef) : null,
-        serverProjection?.messages,
-      ) &&
-      activeThreadRef
-    ) {
-      useRightPanelStore.getState().openFile(activeThreadRef, PROJECT_NOTES);
-    }
-  }, [activeThreadRef, observeNotes, serverProjection?.messages]);
   const activeThreadKey = activeThreadRef ? scopedThreadKey(activeThreadRef) : null;
   const activeEnvironmentServerBrowser = useEnvironmentSupportsServerBrowser(
     activeThreadRef?.environmentId ?? null,
@@ -1559,6 +1547,33 @@ export default function ChatView(props: ChatViewProps) {
   const serverConfig = activeThread
     ? (activeEnvironment?.serverConfig ?? null)
     : (primaryEnvironment?.serverConfig ?? null);
+  const notesAvailable =
+    activeProject !== null && serverConfig?.environment.capabilities.projectNotes === true;
+  const noteOpen = useEnvironmentQuery(
+    notesAvailable && activeThreadRef && isServerThread
+      ? projectEnvironment.noteOpens({
+          environmentId: activeThreadRef.environmentId,
+          input: { threadId: activeThreadRef.threadId },
+        })
+      : null,
+  ).data;
+  const seenNote = useRef(noteOpen);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Route an agent's live open event to this thread's panel.
+  useEffect(() => {
+    if (seenNote.current === noteOpen) return;
+    seenNote.current = noteOpen;
+    if (
+      !noteOpen ||
+      !activeThreadRef ||
+      noteOpen.threadId !== activeThreadRef.threadId ||
+      noteOpen.projectId !== activeProject?.id
+    )
+      return;
+    const target = { environmentId: activeThreadRef.environmentId, projectId: noteOpen.projectId };
+    appAtomRegistry.set(selectedNote(target), noteOpen.id);
+    appAtomRegistry.refresh(projectEnvironment.notes(notesTarget(target, noteOpen.id)));
+    useRightPanelStore.getState().open(activeThreadRef, "notes");
+  }, [noteOpen, activeThreadRef, activeProject?.id]);
   const providerEnvironmentId = (activeThread ? activeEnvironment : primaryEnvironment)
     ?.environmentId;
   const gitCwd = activeProject
@@ -5023,6 +5038,11 @@ export default function ChatView(props: ChatViewProps) {
           onDuplicateBrowser={duplicateBrowserSurfaceStable}
           onAddTerminal={addTerminalSurfaceStable}
           onAddDiff={addDiffSurfaceStable}
+          onAddNotes={
+            activeThreadRef && notesAvailable
+              ? () => useRightPanelStore.getState().open(activeThreadRef, "notes")
+              : undefined
+          }
           onAddFiles={addFilesSurfaceStable}
           onAddPullRequest={addPullRequestSurfaceStable}
           onAddPullRequests={addPullRequestsSurfaceStable}

@@ -1,7 +1,3 @@
-import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
-import { markdownTaskMarkerOffset } from "@t3tools/shared/markdownTaskList";
-import { NotesEditor } from "./ProjectNotes.tsx";
-import { PROJECT_NOTES, toggleNoteTask } from "@t3tools/client-runtime/project-notes";
 import type { VideoPlayerView as NativeVideoPlayerView } from "app-t3uikit";
 import { projectEntryPath } from "@t3tools/client-runtime/project-entry-path";
 import { useAtomValue } from "@effect/atom-react";
@@ -320,9 +316,6 @@ function TextFile(props: FileProps & { readonly kind: TextView; readonly line?: 
     environmentId: threadRef.environmentId,
     input: { cwd, relativePath: path },
   });
-  const canWrite = useAtomValue(
-    projectEnvironment.writeFile.permissionAtom(threadRef.environmentId),
-  );
   const previewsHtml = props.kind === "html" && rendered;
   const htmlUrl = useAssetUrl(
     threadRef.environmentId,
@@ -522,31 +515,7 @@ function TextFile(props: FileProps & { readonly kind: TextView; readonly line?: 
               paddingRight: insets.right + 16,
             }}
           >
-            {path === PROJECT_NOTES && !file.truncated && (
-              <NotesEditor
-                environmentId={threadRef.environmentId}
-                cwd={cwd}
-                contents={file.contents}
-                refresh={() => appAtomRegistry.refresh(fileAtom)}
-              />
-            )}
-            <MessageMarkdown
-              {...(path === PROJECT_NOTES &&
-                !file.truncated &&
-                canWrite && {
-                  onTaskListItemPress: (index: number, checked: boolean, text: string) => {
-                    const offset = markdownTaskMarkerOffset(file.contents, index, text, checked);
-                    if (offset === null) return;
-                    void runAtomCommand(appAtomRegistry, projectEnvironment.writeFile, {
-                      environmentId: threadRef.environmentId,
-                      input: toggleNoteTask(cwd, file.contents, offset, checked),
-                    }).then(() => appAtomRegistry.refresh(fileAtom));
-                  },
-                })}
-              threadRef={threadRef}
-              text={file.contents}
-              directory={fileDirectory}
-            />
+            <MessageMarkdown threadRef={threadRef} text={file.contents} directory={fileDirectory} />
           </ScrollViewContent>
         </ScrollView>
       );

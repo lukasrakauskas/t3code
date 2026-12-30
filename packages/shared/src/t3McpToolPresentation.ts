@@ -45,6 +45,8 @@ export type T3McpToolSummaryAction =
   | "worktree-list"
   | "worktree-status"
   | "project-list"
+  | "note-read"
+  | "note-save"
   | "project-read"
   | "project-create"
   | "project-update"
@@ -469,6 +471,8 @@ const T3_MCP_TOOL_DEFINITIONS = {
     "thread-create",
   ),
   t3_project_list: tool(["List", "Listing", "Listed", "projects"], "project-list"),
+  t3_notes: tool(["Read", "Reading", "Read", "project notes"], "note-read"),
+  t3_note_save: tool(["Save", "Saving", "Saved", "a project note"], "note-save"),
   t3_project_read: tool(["Read", "Reading", "Read", "a project"], "project-read"),
   t3_project_create: tool(["Register", "Registering", "Registered", "a project"], "project-create"),
   t3_project_update: tool(["Update", "Updating", "Updated", "a project"], "project-update"),

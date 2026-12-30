@@ -4796,6 +4796,9 @@ const layerWsRpc = (
                   }),
               ),
             ),
+          [WS_METHODS.projectNotes]: projectService.readNotes,
+          [WS_METHODS.saveProjectNote]: projectService.saveNote,
+          [WS_METHODS.subscribeNoteOpens]: ({ threadId }) => projectService.noteOpens(threadId),
           [WS_METHODS.projectsMutate]: (mutation) =>
             startup.enqueueCommand(mutateProject(mutation)).pipe(
               Effect.mapError(
