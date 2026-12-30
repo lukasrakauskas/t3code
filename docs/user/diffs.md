@@ -15,13 +15,13 @@ In [multi-repo projects](./multi-repo-projects.md), use the repository picker be
 
 - **Find in diff**: Click into a diff and press `mod+f` to search across all loaded files (automatically unfolds matching files; `Enter` / `Shift+Enter` navigates matches).
 
-## Project notes
+## Shared notes
 
 Open the right panel, select **+** and choose **Notes**. Choose **New note**, give it a title, write in Markdown and select **Save**. Use **Edit** to change the title or text. Checkboxes save when you select them. Choose **Notes** above a document to return to the list.
 
-Notes live in the T3 server database. Threads and worktrees in the same project share them, and closing the tab leaves them saved. On mobile, open **Notes** from the thread controls.
+All projects, worktrees and threads on one T3 server share the same notes, including notes created before sharing was enabled. Anyone with permission to read notes on that server can see them. Separate servers keep separate collections. Closing the tab leaves saved notes in place. On mobile, open **Notes** from the thread controls.
 
-An agent with T3 project tools can create, rename and open notes. For example, ask it to “Create a note called Release checklist, add the outstanding tasks and open it here.” If someone changes a note while you edit it, save will reject the stale version. Copy your changes before cancelling and refreshing.
+An agent with T3 project tools and write access can create, edit, rename and open notes from any project on that server. For example, ask it to “Create a note called Release checklist, add the outstanding tasks and open it here.” If someone changes a note while you edit it, save will reject the stale version. Copy your changes before cancelling and refreshing.
 
 ## Workspace files
 

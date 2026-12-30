@@ -1262,7 +1262,7 @@ it.effect("an agent cannot delete the built-in scratch project, even with force"
 );
 
 const decodeNotes = Schema.decodeUnknownEffect(ProjectNotesResult);
-it.effect("named project notes keep separate identities and reject stale edits", () =>
+it.effect("agents share notes across projects and reject stale edits", () =>
   Effect.scoped(
     Effect.gen(function* () {
       const threadId = ThreadId.make("thread:editor");
@@ -1283,6 +1283,29 @@ it.effect("named project notes keep separate identities and reject stale edits",
           },
         },
       });
+      const otherProjectId = ProjectId.make("project:other");
+      const projectStore = yield* ProjectStore.ProjectStoreV2.pipe(Effect.provideContext(built));
+      yield* projectStore.apply({
+        sequence: 2,
+        eventId: EventId.make("seed:project:other"),
+        aggregateKind: "project",
+        aggregateId: otherProjectId,
+        occurredAt: "2026-01-01T00:00:00.000Z",
+        commandId: null,
+        causationEventId: null,
+        correlationId: null,
+        metadata: {},
+        type: "project.created",
+        payload: {
+          projectId: otherProjectId,
+          title: "other",
+          workspaceRoot: "/projects/other",
+          defaultModelSelection: null,
+          scripts: [],
+          createdAt: "2026-01-01T00:00:00.000Z",
+          updatedAt: "2026-01-01T00:00:00.000Z",
+        },
+      });
       const service = yield* Project.ProjectService.pipe(Effect.provideContext(built));
       const opens = yield* Stream.toQueue(service.noteOpens(threadId), { capacity: "unbounded" });
       yield* Effect.yieldNow;
@@ -1293,15 +1316,35 @@ it.effect("named project notes keep separate identities and reject stale edits",
       expect(create.at(-1)?.result).toMatchObject({ title: "Release", revision: 1 });
       const first = yield* Queue.take(opens);
       expect(first).toMatchObject({ projectId, threadId });
-      yield* call("t3_note_save", { projectId, title: "Design", markdown: "Diagram", open: false });
-      yield* call("t3_notes", { id: first.id, open: true });
+      yield* call("t3_note_save", {
+        projectId,
+        title: "Design",
+        markdown: "Diagram",
+        open: false,
+      });
+      const reopened = yield* call("t3_notes", {
+        projectId: otherProjectId,
+        id: first.id,
+        open: true,
+      });
+      expect(reopened.at(-1)?.result).toMatchObject({
+        note: { id: first.id, markdown: "- [ ] Ship" },
+      });
       expect(yield* Queue.take(opens)).toEqual(first);
-      const index = yield* call("t3_notes", { projectId });
+      const index = yield* call("t3_notes", { projectId: otherProjectId });
       const { notes } = yield* decodeNotes(index.at(-1)?.result);
       expect(notes).toHaveLength(2);
       const id = notes.find((n) => n.title === "Release")!.id;
-      const edit = { projectId, id, revision: 1, title: "Shipped", markdown: "- [x] Ship" };
-      yield* call("t3_note_save", edit);
+      const edit = {
+        projectId: otherProjectId,
+        id,
+        revision: 1,
+        title: "Shipped",
+        markdown: "- [x] Ship",
+      };
+      const saved = yield* call("t3_note_save", edit);
+      expect(saved.at(-1)?.result).toMatchObject({ id, revision: 2 });
+      expect(yield* Queue.take(opens)).toEqual(first);
       const stale = yield* call("t3_note_save", { ...edit, title: "Old" });
       expect(stale.at(-1)?.result).toMatchObject({ code: "invalid_request" });
       const read = yield* call("t3_notes", { projectId, id });

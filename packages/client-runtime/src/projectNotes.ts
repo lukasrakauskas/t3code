@@ -6,16 +6,15 @@ import * as Atom from "effect/reactivity/Atom";
 export type NotesScope = { environmentId: EnvironmentId; projectId: ProjectId };
 export type NoteDraft = Pick<ProjectNote, "title" | "markdown"> &
   Partial<Pick<ProjectNote, "id" | "revision">>;
-const selection = Atom.family((_key: string) =>
+const selection = Atom.family((_key: EnvironmentId) =>
   Atom.make<string | null>(null).pipe(Atom.setIdleTTL("30 minutes")),
 );
 const drafts = Atom.family((_key: string) =>
   Atom.make<NoteDraft | null>(null).pipe(Atom.setIdleTTL("30 minutes")),
 );
-export const selectedNote = ({ environmentId, projectId }: NotesScope) =>
-  selection(JSON.stringify([environmentId, projectId]));
-export const noteDraft = ({ environmentId, projectId }: NotesScope, id: string | null) =>
-  drafts(JSON.stringify([environmentId, projectId, id]));
+export const selectedNote = ({ environmentId }: NotesScope) => selection(environmentId);
+export const noteDraft = ({ environmentId }: NotesScope, id: string | null) =>
+  drafts(JSON.stringify([environmentId, id]));
 export const notesTarget = ({ environmentId, projectId }: NotesScope, id: string | null) => ({
   environmentId,
   input: { projectId, ...(id === null ? {} : { id }) },

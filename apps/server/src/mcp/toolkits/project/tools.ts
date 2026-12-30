@@ -144,14 +144,14 @@ const noteTarget = {
 const ProjectNotesTool = Tool.make("t3_notes", {
   ...shared,
   description:
-    "List named notes in this project. Pass id to read the full Markdown and revision, with open:true to show it beside the conversation. Notes are shared across project threads.",
+    "List notes shared by all projects on this server. Pass id to read Markdown and revision, with open:true to show it in this thread.",
   parameters: Schema.Struct({ ...ProjectNotesInput.fields, ...noteTarget }),
   success: ProjectNotesResult,
 }).annotate(Tool.Destructive, false);
 const SaveProjectNoteTool = Tool.make("t3_note_save", {
   ...shared,
   description:
-    "Create a named Markdown note in the project's Notes tab. To edit or rename, read with t3_notes first and supply its id and revision along with the full updated title and markdown. Opens the note in this thread unless open:false.",
+    "Create a Markdown note shared across projects on this server. To edit or rename, read with t3_notes first and supply its id, revision, full title and markdown. Opens here unless open:false.",
   parameters: Schema.Struct({ ...SaveProjectNoteInput.fields, ...noteTarget }),
   success: ProjectNote,
 }).annotate(Tool.Destructive, true);

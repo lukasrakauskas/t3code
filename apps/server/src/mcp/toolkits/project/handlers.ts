@@ -980,8 +980,12 @@ export const layer = McpToolAccess.toLayer(ProjectToolkit, {
       const result = yield* projects
         .readNotes({ ...input, projectId })
         .pipe(Effect.mapError(noteFailure));
-      if (input.open && result.note && context.caller?.projectId === projectId)
-        yield* projects.openNote({ projectId, threadId: context.caller.id, id: result.note.id });
+      if (input.open && result.note && context.caller)
+        yield* projects.openNote({
+          projectId: context.caller.projectId,
+          threadId: context.caller.id,
+          id: result.note.id,
+        });
       return result;
     }),
   ),
@@ -993,8 +997,12 @@ export const layer = McpToolAccess.toLayer(ProjectToolkit, {
       const note = yield* projects
         .saveNote({ ...input, projectId })
         .pipe(Effect.mapError(noteFailure));
-      if (input.open !== false && context.caller?.projectId === projectId)
-        yield* projects.openNote({ projectId, threadId: context.caller.id, id: note.id });
+      if (input.open !== false && context.caller)
+        yield* projects.openNote({
+          projectId: context.caller.projectId,
+          threadId: context.caller.id,
+          id: note.id,
+        });
       return note;
     }),
   ),
